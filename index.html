@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>🎹 Chord Wheel · 듀얼 휠 코드 연주</title>
+<meta name="description" content="양손 듀얼 휠로 코드 반주와 멜로디를 연주하는 웹앱 — Web Audio 신시사이저, 따라 연주 모드, 자유 연주 모드" />
+<meta name="theme-color" content="#0c1026" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">CHORD WHEEL<small>듀얼 휠 코드 연주</small></span>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="연주 모드">
+      <button class="mode-btn is-active" data-mode="play" role="tab" aria-selected="true">따라 연주</button>
+      <button class="mode-btn" data-mode="free" role="tab" aria-selected="false">자유 연주</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="pill" id="melodyBoost" aria-pressed="false"><span class="pill-ico">🎵</span> 멜로디 크게</button>
+      <button class="icon-btn" id="helpBtn" aria-label="도움말과 단축키">?</button>
+      <button class="icon-btn" id="closeBtn" aria-label="곡 선택 창 닫기">×</button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <section class="slot slot-left">
+      <div class="wheel" id="wheelLeft">
+        <svg class="wheel-svg" id="svgRoot" viewBox="0 0 200 200" role="group" aria-label="근음 휠 — 5도권 12음"></svg>
+        <div class="wheel-core"><span>ROOT</span><b id="rootCore">C</b></div>
+      </div>
+      <div class="wheel-cap">왼손 · 근음</div>
+    </section>
+
+    <section class="center" id="center">
+      <div class="panel">
+
+        <div class="song-head" id="songHead">
+          <div class="song-title" id="songTitle">위 위시 유 어 메리 크리스마스</div>
+          <div class="song-sub" id="songSub">We Wish You a Merry Christmas · C major</div>
+        </div>
+
+        <div class="chord-display" id="chordDisplay">
+          <span class="chord-root" id="chordRoot">C</span>
+          <span class="chord-qual" id="chordQual"></span>
+        </div>
+        <div class="chord-notes" id="chordNotes">C · E · G</div>
+
+        <div class="progression" id="progression" aria-label="곡 코드 진행"></div>
+        <div class="beats" id="beatDots" aria-hidden="true"></div>
+        <div class="feedback" id="feedback">시작하기를 누르고 코드를 따라 잡아보세요</div>
+
+        <div class="score-row" id="scoreRow">
+          <div><span>점수</span><b id="score">0</b></div>
+          <div><span>콤보</span><b id="combo">0</b></div>
+          <div><span>정확도</span><b id="accuracy">—</b></div>
+        </div>
+
+        <div class="transport" id="transport">
+          <button class="btn-primary" id="playBtn">▶ 시작하기</button>
+          <button class="btn-ghost" id="nextBtn">다음 곡 ⏭</button>
+        </div>
+
+        <div class="free-controls" id="freeControls" hidden>
+          <div class="chip-row" id="soundRow">
+            <button class="chip is-on" data-sound="ep">따뜻한 EP</button>
+            <button class="chip" data-sound="piano">그랜드 피아노</button>
+            <button class="chip" data-sound="pad">신스 패드</button>
+          </div>
+          <div class="chip-row">
+            <button class="chip is-on" id="reverbBtn" aria-pressed="true">🌊 리버브</button>
+            <button class="chip" id="sustainBtn" aria-pressed="false">🎹 서스테인</button>
+          </div>
+          <div class="history" id="history" aria-label="최근 연주한 코드"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="slot slot-right">
+      <div class="wheel" id="wheelRight">
+        <svg class="wheel-svg" id="svgQuality" viewBox="0 0 200 200" role="group" aria-label="코드 성질 휠 — maj 와 8가지 성질"></svg>
+      </div>
+      <div class="wheel-cap">오른손 · 성질</div>
+    </section>
+
+  </main>
+
+  <div class="overlay is-open" id="startScreen">
+    <div class="overlay-card">
+      <div class="overlay-kicker">PLAY ALONG</div>
+      <h2>곡을 선택해주세요</h2>
+      <p class="overlay-desc">왼손은 근음, 오른손은 코드 성질. 두 손가락을 떼지 않고 휠을 돌리며 반주할 수 있어요.</p>
+      <ul class="song-list" id="songList"></ul>
+      <div class="overlay-actions">
+        <button class="btn-primary" id="startBtn">시작하기</button>
+        <button class="btn-ghost" id="shuffleBtn">다음 곡</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="helpSheet">
+    <div class="overlay-card">
+      <div class="overlay-kicker">HOW TO PLAY</div>
+      <h2>연주 방법</h2>
+      <ul class="help-list">
+        <li><b>왼쪽 휠</b>에서 근음을 누르고, <b>오른쪽 휠</b>에서 성질을 누르면 화음과 베이스가 바로 울려요. 손가락을 뗀 채로 돌리면 코드가 이어집니다.</li>
+        <li>오른쪽 휠 <b>가운데 maj</b>를 누르면 기본 장3화음으로 돌아옵니다.</li>
+        <li><b>따라 연주</b>: 멜로디가 자동으로 흐르고, 가운데에 지금 칠 코드가 표시됩니다. 박자에 맞춰 잡으면 점수와 콤보가 쌓여요.</li>
+        <li><b>자유 연주</b>: 음색 3종과 리버브·서스테인을 바꿔가며 마음껏 진행을 만들어 보세요.</li>
+      </ul>
+      <div class="kbd-title">키보드 단축키</div>
+      <div class="kbd-grid">
+        <div><span class="kbd">1</span>–<span class="kbd">=</span></div><div class="kbd-desc">근음 12개 (C G D A E B F# C# G# D# A# F)</div>
+        <div><span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span><span class="kbd">V</span><span class="kbd">B</span><span class="kbd">N</span><span class="kbd">M</span><span class="kbd">,</span><span class="kbd">.</span></div><div class="kbd-desc">maj · m · m7 · 7 · M7 · add9 · sus4 · aug · dim</div>
+        <div><span class="kbd">Space</span></div><div class="kbd-desc">따라 연주 시작 / 일시정지</div>
+        <div><span class="kbd">→</span></div><div class="kbd-desc">다음 곡</div>
+      </div>
+      <div class="overlay-actions">
+        <button class="btn-primary" id="helpClose">알겠어요</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
