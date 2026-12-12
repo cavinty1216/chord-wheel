@@ -7,7 +7,21 @@
 <meta name="description" content="양손 듀얼 휠로 코드 반주와 멜로디를 연주하는 웹앱 — Web Audio 신시사이저, 따라 연주 모드, 자유 연주 모드" />
 <meta name="theme-color" content="#0c1026" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=1" />
+<link rel="stylesheet" href="styles.css?v=2" />
+<script>
+/* page-level error log (read by the on-page diagnostics / tests) */
+window.__pageErrors = [];
+window.addEventListener('error', function (e) {
+  if (e && e.message) {
+    window.__pageErrors.push((e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0));
+  } else if (e && e.target && e.target.tagName) {
+    window.__pageErrors.push('resource failed: ' + e.target.tagName + ' ' + (e.target.src || e.target.href || ''));
+  }
+}, true);
+window.addEventListener('unhandledrejection', function (e) {
+  window.__pageErrors.push('unhandledrejection: ' + ((e.reason && e.reason.message) || e.reason));
+});
+</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -48,6 +62,11 @@
         <div class="song-head" id="songHead">
           <div class="song-title" id="songTitle">위 위시 유 어 메리 크리스마스</div>
           <div class="song-sub" id="songSub">We Wish You a Merry Christmas · C major</div>
+        </div>
+
+        <div class="song-head" id="freeHead" hidden>
+          <div class="song-title">자유 연주</div>
+          <div class="song-sub">12 근음 × 9 성질 · 마음껏 진행을 만들어 보세요</div>
         </div>
 
         <div class="chord-display" id="chordDisplay">
@@ -133,6 +152,6 @@
   </div>
 
 </div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

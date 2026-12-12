@@ -40,6 +40,7 @@
     pausedBeat: 0,
     history: [],
     judgedSlot: -1,
+    judgedSig: '',
   };
 
   /* ------------------------------------------------------------
@@ -232,7 +233,7 @@
     const pc = Math.max(0, NOTE_NAMES.indexOf(rootName));
     const q = QUALITY_DEF[qualityId] || QUALITY_DEF.maj;
     const bass = 36 + pc;
-    const base = 52 + pc;
+    const base = 48 + pc;
     return { bass, notes: q.intervals.map((i) => base + i) };
   }
 
@@ -324,7 +325,7 @@
 
       if (hasCenter) {
         const c = svgEl('circle', {
-          cx: 100, cy: 100, r: inner - 6, class: 'center-btn',
+          cx: 100, cy: 100, r: inner - 14, class: 'center-btn',
         });
         c.dataset.id = 'maj';
         svg.appendChild(c);
@@ -333,7 +334,7 @@
         t.textContent = centerLabel || 'maj';
         svg.appendChild(t);
         this.labels.maj = t;
-        this.centerR = inner - 6;
+        this.centerR = inner - 14;
       }
     }
 
@@ -541,6 +542,7 @@
   /* ------------------------------------------------------------
      Player
      ------------------------------------------------------------ */
+  let lastProgressionKey = '';
   const player = {
     song: null,
     chords: [],
@@ -672,19 +674,30 @@
     }
   }
 
-  function nextSong(autoStart) {
+  function selectSong(index, keepPlaying) {
     const wasPlaying = state.playing;
     pauseSong();
-    state.songIndex = (state.songIndex + 1) % SONGS.length;
+    state.songIndex = ((index % SONGS.length) + SONGS.length) % SONGS.length;
     state.combo = 0;
     state.pausedBeat = 0;
+    state.judgedSlot = -1;
+    state.judgedSig = '';
     buildTimeline(SONGS[state.songIndex]);
+    lastBeatIdx = -1;
+    lastChordIdx = -1;
+    lastProgressionKey = '';
     renderSongHead();
     renderSongList();
     renderProgression(-1);
-    paintHints();
+    renderBeatDots(0);
     updateStats();
-    if (autoStart || wasPlaying) startSong();
+    updateTransport();
+    paintHints();
+    if (keepPlaying && wasPlaying) startSong();
+  }
+
+  function nextSong(autoStart) {
+    selectSong(state.songIndex + 1, autoStart === true);
   }
 
   /* ------------------------------------------------------------
@@ -704,6 +717,7 @@
     beatDots: $('beatDots'),
     feedback: $('feedback'),
     songHead: $('songHead'),
+    freeHead: $('freeHead'),
     songTitle: $('songTitle'),
     songSub: $('songSub'),
     score: $('score'),
@@ -747,9 +761,9 @@
 
   const qualityWheel = new Wheel(dom.svgQuality, {
     items: QUALITY_RING.map((q) => ({ id: q, label: q })),
-    inner: 50,
+    inner: 52,
     outer: 96,
-    labelR: 72,
+    labelR: 74,
     hasCenter: true,
     centerLabel: 'maj',
     onPick: (id) => {
@@ -810,15 +824,17 @@
     if (state.mode !== 'play' || !state.playing || !player.song) return;
     const beat = currentBeat();
     const slot = Math.floor(beat * 2);
-    if (slot === state.judgedSlot) return;
+    const sig = state.root + '|' + state.quality;
+    if (slot === state.judgedSlot && sig === state.judgedSig) return;
     state.judgedSlot = slot;
+    state.judgedSig = sig;
 
     const target = player.chords[chordIndexAt(beat)];
     if (!target) return;
     const want = chordName(target.root, target.quality);
-    state.attempts += 1;
 
     if (target.root === state.root && target.quality === state.quality) {
+      state.attempts += 1;
       state.hits += 1;
       state.combo += 1;
       state.bestCombo = Math.max(state.bestCombo, state.combo);
@@ -826,10 +842,10 @@
       const praise = ['Perfect!', '좋아요!', '딱 맞았어요!', '그 코드예요!'][Math.min(3, Math.floor(state.combo / 4))];
       setFeedback(praise, 'perfect');
     } else if (target.root === state.root) {
-      state.combo = 0;
-      state.score += 30;
+      // 근음만 맞은 중간 단계 — 실수로 세지 않고 성질을 안내
       setFeedback(`${want} 성질로 바꿔보세요`, 'near');
     } else {
+      state.attempts += 1;
       state.combo = 0;
       setFeedback(`지금 ${want}!`, 'miss');
     }
@@ -861,22 +877,10 @@
         <span class="song-meta"><span class="song-name"></span><span class="song-hint"></span></span>`;
       li.querySelector('.song-name').textContent = song.title;
       li.querySelector('.song-hint').textContent = `${song.sub} · ${song.keyName}`;
-      li.addEventListener('click', () => {
-        state.songIndex = i;
-        state.pausedBeat = 0;
-        state.combo = 0;
-        buildTimeline(SONGS[i]);
-        renderSongHead();
-        renderSongList();
-        renderProgression(-1);
-        updateStats();
-        paintHints();
-      });
+      li.addEventListener('click', () => selectSong(i, true));
       dom.songList.appendChild(li);
     });
   }
-
-  let lastProgressionKey = '';
 
   function renderProgression(ci) {
     if (!player.song) return;
@@ -944,6 +948,7 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     dom.songHead.hidden = !isPlay;
+    dom.freeHead.hidden = isPlay;
     dom.progression.hidden = !isPlay;
     dom.beatDots.hidden = !isPlay;
     dom.scoreRow.hidden = !isPlay;
@@ -1035,16 +1040,12 @@
     dom.startScreen.classList.remove('is-open');
     if (state.mode !== 'play') setMode('play');
     state.pausedBeat = 0;
+    state.judgedSlot = -1;
     startSong();
   });
 
   dom.shuffleBtn.addEventListener('click', () => {
-    state.songIndex = (state.songIndex + 1) % SONGS.length;
-    buildTimeline(SONGS[state.songIndex]);
-    renderSongHead();
-    renderSongList();
-    renderProgression(-1);
-    paintHints();
+    selectSong(state.songIndex + 1, false);
     dom.startBtn.textContent = '시작하기';
   });
 
