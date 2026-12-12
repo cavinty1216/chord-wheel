@@ -393,6 +393,7 @@
       Object.keys(this.paths).forEach((key) => {
         const on = key === id;
         this.paths[key].classList.toggle('is-on', on);
+        if (on) this.paths[key].classList.remove('is-hint');
         if (key === 'maj' && this.opts.hasCenter) this.labels[key].classList.toggle('is-on', on);
         else if (this.labels[key]) this.labels[key].classList.toggle('is-on', on);
       });

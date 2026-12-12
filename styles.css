@@ -283,12 +283,6 @@ button { font-family: inherit; color: inherit; }
   cursor: pointer;
 }
 
-.seg.is-on {
-  fill: rgba(255, 178, 87, 0.9);
-  stroke: rgba(255, 214, 160, 0.95);
-  filter: drop-shadow(0 0 7px rgba(255, 178, 87, 0.85));
-}
-
 .seg.is-hint {
   fill: rgba(84, 230, 255, 0.18);
   stroke: rgba(84, 230, 255, 0.65);
@@ -300,6 +294,12 @@ button { font-family: inherit; color: inherit; }
 @keyframes hintPulse {
   0%, 100% { fill: rgba(84, 230, 255, 0.1); }
   50% { fill: rgba(84, 230, 255, 0.28); }
+}
+
+.seg.is-on {
+  fill: rgba(255, 178, 87, 0.9);
+  stroke: rgba(255, 214, 160, 0.95);
+  filter: drop-shadow(0 0 7px rgba(255, 178, 87, 0.85));
 }
 
 .seg-label {
