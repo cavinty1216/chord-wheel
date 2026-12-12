@@ -390,6 +390,7 @@ button { font-family: inherit; color: inherit; }
   backdrop-filter: blur(14px);
   text-align: center;
   overflow: hidden;
+  min-height: 0;
 }
 
 .song-head { display: flex; flex-direction: column; gap: 1px; align-items: center; }
@@ -817,14 +818,14 @@ button { font-family: inherit; color: inherit; }
 }
 
 /* ---------------- portrait / small ---------------- */
-@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+@media (max-aspect-ratio: 1/1) {
   .stage {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
       "center center"
       "left right";
-    align-content: center;
+    align-content: stretch;
     align-items: center;
     row-gap: clamp(8px, 2vh, 22px);
     column-gap: clamp(8px, 4vw, 26px);
@@ -856,6 +857,14 @@ button { font-family: inherit; color: inherit; }
   .pill { font-size: 10px; padding: 5px 8px; }
   .brand-mark { width: 24px; height: 24px; }
   .icon-btn { width: 26px; height: 26px; font-size: 13px; }
+  .mode-btn { padding: 5px 10px; font-size: 10.5px; }
+  .top-actions { gap: 5px; }
+}
+
+@media (max-width: 370px) {
+  .pill-label { display: none; }
+  .mode-btn { padding: 5px 8px; font-size: 10px; }
+  .topbar { gap: 5px; }
 }
 
 @media (max-height: 430px) and (orientation: landscape) {
