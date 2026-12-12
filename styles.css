@@ -238,7 +238,7 @@ button { font-family: inherit; color: inherit; }
 
 /* ---------------- wheels ---------------- */
 .wheel {
-  --d: min(100%, calc(100dvh - 168px), 34vw, 430px);
+  --d: min(100%, calc(100dvh - 168px), 34vw, 520px);
   position: relative;
   width: var(--d);
   aspect-ratio: 1 / 1;
